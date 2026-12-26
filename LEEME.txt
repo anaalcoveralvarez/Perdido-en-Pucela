@@ -1,20 +1,14 @@
-PERDIDO EN PUCELA 3D — ARCADE EDITION
+PERDIDO EN PUCELA 3D — EDICIÓN COLECCIONISTA
 
-CÓMO ABRIR
-1. Descomprime el ZIP completo.
-2. Mantén index.html y preguntas.js en la misma carpeta.
-3. Abre index.html con Chrome, Edge o Firefox. En móvil, juega en vertical.
+ARCHIVO PRINCIPAL
+- index.html: juego completo y autónomo. Incluye el banco original de preguntas, interfaz arcade y sistema de medallas. No necesita cargar preguntas.js aparte.
+- preguntas.js: copia de seguridad del banco original, por si quieres editar o ampliar las preguntas en el futuro.
 
-CONTROLES
-- Desliza el dedo o el ratón horizontalmente para cambiar de carril.
-- En el modo preguntas, selecciona el carril A, B o C de la respuesta correcta.
-- El sonido se puede silenciar desde el icono de audio.
+PUBLICACIÓN EN GITHUB PAGES
+Puedes sustituir el index.html del repositorio por este archivo. No necesitas borrar preguntas.js; puede quedarse como copia de seguridad.
 
-INCLUYE
-- Modo clásico: cinco etapas y cinco jefes.
-- Modo preguntas: banco de preguntas de Valladolid.
-- Cuatro vehículos seleccionables.
-- Récords guardados localmente en el navegador.
-- Nueva portada arcade y guía rápida integrada.
+MEDALLAS
+Incluye 60 medallas originales con cinco niveles: bronce, plata, oro, platino y ónix. El progreso se guarda localmente en el navegador del jugador. Las medallas se consiguen jugando y respondiendo preguntas; no utiliza geolocalización real.
 
-Se conserva el motor 3D y las mecánicas originales. Las preguntas se pueden ampliar editando preguntas.js.
+IMPORTANTE
+Los datos guardados pertenecen al navegador y dispositivo donde se juega. Si se borran los datos del sitio o se cambia de dispositivo/navegador, el progreso local puede perderse.

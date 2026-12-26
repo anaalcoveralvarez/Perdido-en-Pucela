@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Perdido en Pucela 3D</title>
-<style>html,body{margin:0;height:100%;background:#05071a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}#w{position:absolute;left:50%;top:0;transform:translateX(-50%)}canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}</style></head>
-<body><div id="w"><canvas id="g"></canvas><canvas id="c"></canvas></div><script charset="utf-8">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#070b20"><meta name="description" content="Perdido en Pucela 3D: arcade de conducción y preguntas sobre Valladolid."><title>Perdido en Pucela 3D</title>
+<style>html,body{margin:0;height:100%;background:#05071a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,sans-serif;overscroll-behavior:none}#w{position:absolute;left:50%;top:0;transform:translateX(-50%)}canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}</style></head>
+<body><div id="w"><canvas id="g" aria-label="Escenario 3D del juego"></canvas><canvas id="c" aria-label="Interfaz y controles de Perdido en Pucela 3D"></canvas></div><script>
+/* BANCO DE PREGUNTAS INTEGRADO — Valladolid */
 /* PREGUNTAS DE VALLADOLID (solo la ciudad)
    Formato: Q(pregunta, respuesta correcta, [respuestas falsas...], categoria, dificultad 1-3, dato curioso, fiabilidad)
    fiabilidad: 2 = contrastada con fuentes consultadas, 1 = conocimiento general (conviene revisar)
@@ -413,7 +414,30 @@ return {m:b.mesh(),R:2.2,sp:[{m:j.mesh(),ax:0,v:3,o:.4,pos:true,x:0,y:.7,z:.2}],
 BM[0].kind='becario';BM[1].kind='obras';BM[2].kind='turista';BM[3].kind='pavo';BM[4].kind='niebla';
 BM=[BM[1],BM[3],BM[2],CROCB,BM[4]];
 // ---------- estado ----------
-var S=null,state='menu',ptr=null,shake=0,tint=0,flashW=0,now=0,scroll=0,bubble={t:'',ttl:0},banner={t:'',ttl:0,c:'#fff',t2:''},toast={t:'',ttl:0},obs=[],pb=[],eb=[],parts=[],pks=[],boss=null,lie=null,trap=null,shareMsg='',bld=[],props=[],eyes=[],theme=0;
+var S=null,state='menu',menuPanel='main',ptr=null,shake=0,tint=0,flashW=0,now=0,scroll=0,bubble={t:'',ttl:0},banner={t:'',ttl:0,c:'#fff',t2:''},toast={t:'',ttl:0},obs=[],pb=[],eb=[],parts=[],pks=[],boss=null,lie=null,trap=null,shareMsg='',bld=[],props=[],eyes=[],theme=0;
+var medalStats={},medalPage=0,medalNotice='',medalSaveClock=0;
+var MEDAL_GROUPS=[
+ {name:'RUTAS DE PUCELA',key:'routes',icon:'🧭',items:['Primer recorrido','Vuelvo a Pucela','Rutas sin fin','Kilómetros de leyenda','Conquistador de etapas','Leyenda del Pisuerga']},
+ {name:'CONDUCCIÓN',key:'driving',icon:'🏁',items:['Manos al volante','Buen conductor','As del asfalto','Rey de la carretera','Conducción impecable','Piloto de Pucela']},
+ {name:'PREGUNTAS',key:'quiz',icon:'🧠',items:['Primera respuesta','Curioso local','Mente pucelana','Sabio de Castilla','Enciclopedia andante','Oráculo de Pucela']},
+ {name:'HISTORIA',key:'Historia',icon:'🏛️',items:['Eco del pasado','Cronista','Memoria viva','Testigo de siglos','Gran historiador','Guardián de la historia']},
+ {name:'CULTURA Y ARTE',key:'Cultura',icon:'🎭',items:['Primer aplauso','Amante del arte','Cultura viva','Gran mecenas','Maestro cultural','Alma de Pucela']},
+ {name:'GASTRONOMÍA',key:'Gastronomía',icon:'🍴',items:['Primer pincho','Buen paladar','Catador local','Experto gastronómico','Gran gourmet','Embajador del sabor']},
+ {name:'LUGARES',key:'Lugares',icon:'📍',items:['Ojos abiertos','Explorador urbano','Rincones de Pucela','Guía local','Cartógrafo','Conoce cada rincón']},
+ {name:'FIESTAS',key:'Fiestas',icon:'🎉',items:['Que empiece la fiesta','Pucelano festivo','De celebración','Espíritu de fiesta','Maestro de ceremonias','Fiesta eterna']},
+ {name:'BARRIOS',key:'Barrios',icon:'🏘️',items:['De barrio','Vecino curioso','Paseante','Conoce los barrios','Cronista vecinal','Pucelano de pura cepa']},
+ {name:'TRADICIONES',key:'Semana Santa',icon:'🕯️',items:['Primer paso','Tradición viva','Cofrade curioso','Memoria cofrade','Guardián de tradición','Pasión pucelana']}
+];
+var MEDALS=[];
+(function(){var factors=[1,2,4,8,16,32];MEDAL_GROUPS.forEach(function(g,gi){g.items.forEach(function(n,i){var base=(gi<3?[1,5,12,25,50,100]:[1,3,7,15,30,60])[i];MEDALS.push({id:'m'+(gi*6+i),group:gi,name:n,desc:'Consigue '+(base*factors[0])+' '+(gi===2?'respuestas correctas':'progresos')+' en '+g.name.toLowerCase()+'.',key:g.key,goal:base*factors[i],icon:g.icon});});});})();
+function loadMedals(){try{medalStats=JSON.parse(localStorage.getItem('p3_medal_stats')||'{}')||{};}catch(e){medalStats={};}['runs','classicWins','quizGames','quizCorrect','quizStreak','bosses','stages','driveSeconds','points','pins','carTypes','perfectQuizzes','noDamageWins'].forEach(function(k){if(typeof medalStats[k]!=='number')medalStats[k]=0;});}
+function saveMedals(){try{localStorage.setItem('p3_medal_stats',JSON.stringify(medalStats));}catch(e){}}
+function medalAdd(k,n){if(!k)return;medalStats[k]=(medalStats[k]||0)+(n||1);saveMedals();}
+function medalSetMax(k,n){medalStats[k]=Math.max(medalStats[k]||0,n||0);saveMedals();}
+function medalLevel(m){var v=medalStats[m.key]||0,base=m.goal;return v>=base*16?5:v>=base*8?4:v>=base*4?3:v>=base*2?2:v>=base?1:0;}
+function medalTier(m){var v=medalStats[m.key]||0,b=m.goal;return v>=b*16?5:v>=b*8?4:v>=b*4?3:v>=b*2?2:v>=b?1:0;}
+loadMedals();
+
 function say(t,s){bubble.t=t;bubble.ttl=Math.max(s||3.2,2+t.length*.07);}
 function announce(t,c,t2){banner.t=t;banner.c=c;banner.t2=t2||'';banner.ttl=2.4;}
 function WS(){if(S&&S.mode==='quiz')return S.qs&&S.qs.ph==='ask'?9:16;return 15+(S?S.stage:1)*2.5;}
@@ -422,11 +446,11 @@ function newP(side,z){var T=theme,k=T===1?(Math.random()<.12?pick([3,4]):1):T===
 function layout(){bld=[];props=[];eyes=[];if(theme===3)for(var q=0;q<9;q++)eyes.push({x:(q%2?1:-1)*rnd(5,9),z:-q*22+8});for(var s=-1;s<=1;s+=2){var z=16;while(z>-190){var b=newB(s,0);b.z=z-b.L/2;bld.push(b);z-=b.L+(theme===2?0:rnd(.5,2));}
 z=14;while(z>-190){var p=newP(s,z);props.push(p);z-=theme===3?6.2:7;}}}
 var carIdx=0,CUR={k:0,tgt:0,ph:'straight',t:0,wait:7,dur:5};try{carIdx=(+localStorage.getItem('p3_car')||0)%4}catch(e){}
-function toMenu(){state='menu';theme=0;layout();CUR.k=0;CUR.tgt=0;CUR.ph='straight';lie=null;trap=null;boss=null;obs=[];pb=[];eb=[];pks=[];parts=[];shutUp();bubble.ttl=0;banner.ttl=0;S=null;}
+function toMenu(){state='menu';menuPanel='main';theme=0;layout();CUR.k=0;CUR.tgt=0;CUR.ph='straight';lie=null;trap=null;boss=null;obs=[];pb=[];eb=[];pks=[];parts=[];shutUp();bubble.ttl=0;banner.ttl=0;S=null;}
 var lastMode='classic',voiceOn=true;try{voiceOn=localStorage.getItem('p3_voz')!=='0'}catch(e){}
 function speak(t){try{if(!voiceOn||mute||!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=1.05;u.pitch=.95;speechSynthesis.speak(u);}catch(e){}}
 function shutUp(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
-function reset(mode){mode=mode||lastMode;lastMode=mode;var q=mode==='quiz';S={t:0,hp:3,x:0,z:1.6,tl:0,inv:0,pts:0,stage:1,phase:q?'quiz':'field',ft:21,pt:0,sh:0,boost:0,fire:0,ns:0,next:5.5,idle:q?9999:6,nf:STAGEF[0],dead:0,spawn:0,cr:3,mode:mode,qn:0,qc:0,st:0,bst:0,qs:{ph:'run',t:0}};obs=[];pb=[];eb=[];parts=[];pks=[];boss=null;lie=null;trap=null;tint=0;state='play';theme=0;usedQ={};CUR.k=0;CUR.tgt=0;CUR.ph='straight';CUR.t=0;CUR.wait=6;layout();
+function reset(mode){mode=mode||lastMode;lastMode=mode;var q=mode==='quiz';medalAdd('runs',1);medalAdd('routes',1);if(q){medalAdd('quizGames',1);medalAdd('quiz',1);}if(!q){medalAdd('classicGames',1);medalAdd('driving',1);}if(!medalStats['car_'+carIdx]){medalStats['car_'+carIdx]=1;medalAdd('carTypes',1);} S={t:0,hp:3,x:0,z:1.6,tl:0,inv:0,pts:0,stage:1,phase:q?'quiz':'field',ft:21,pt:0,sh:0,boost:0,fire:0,ns:0,next:5.5,idle:q?9999:6,nf:STAGEF[0],dead:0,spawn:0,cr:3,mode:mode,qn:0,qc:0,st:0,bst:0,qs:{ph:'run',t:0}};obs=[];pb=[];eb=[];parts=[];pks=[];boss=null;lie=null;trap=null;tint=0;state='play';theme=0;usedQ={};CUR.k=0;CUR.tgt=0;CUR.ph='straight';CUR.t=0;CUR.wait=6;layout();
 if(q){S.nf=null;say('Modo Preguntas. Elige carril: A, B o C. Yo te ayudo. (Miento.)',4);announce('PREGUNTAS',C.cy,'Elige carril: A · B · C');}else{say(pick(LINES.start),3.5);announce('ETAPA 1',C.cy,STAGES[0]);}}
 var OT=[[0,.42,0],[1,.55,0],[2,.5,0],[3,.8,0],[4,.3,0],[5,.5,0]];
 function spawnObs(){var t=pick([0,0,0,1,1,2,3,4,5]);var o=OB[t],aim=Math.random()<.35;var x=aim?S.x+(Math.random()-.5)*1.4:rnd(-2.6,2.6);x=Math.max(-2.7,Math.min(2.7,x));obs.push({x:x,z:-92,r:o.r,t:t,hp:t===3?3:t===1||t===2?2:1,fl:0,vx:0,ry:(Math.random()-.5)*.8,p:false});}
@@ -436,7 +460,7 @@ if(k===7&&!S.m7){S.m7=1;say(pick(LINES.duck),4);}if(k===8&&!S.m8){S.m8=1;say(pic
 obs.push({x:-d*9,z:-rnd(10,32),r:OB[k].r,t:k,hp:CH[k],fl:0,vx:d*v,ry:k===6?(d>0?-1.5708:1.5708):(d>0?0:3.1416),p:true});}
 function expl(x,z,n,c,sz,y){for(var i=0;i<n;i++){var a=Math.random()*6.283,b=Math.random(),v=1+Math.random()*5,l=.4+Math.random()*.5;parts.push({x:x,y:(y||.5),z:z,vx:Math.cos(a)*v,vy:2+b*4,vz:Math.sin(a)*v+WS()*.6,l:l,m:l,s:sz*(.5+Math.random()),c:c});}parts.push({x:x,y:y||.6,z:z,vx:0,vy:0,vz:WS()*.5,l:.2,m:.2,s:sz*(n>20?9:4),c:[1,.9,.7]});}
 function shoot(){var n=[1,2,2,3,3][S.stage-1]+(S.boost>0?2:0);for(var i=0;i<n;i++){var o=i-(n-1)/2;pb.push({x:S.x+o*.3,z:S.z-1.4,vx:o*.8});}if(S.ns++%2===0)beep(1100,.04,'square',.012);}
-function collect(k){if(k===0){S.boost=8;say(pick(LINES.pin),3);announce('¡PINCHO DE ORO!',C.amb);beep(1000,.15,'triangle');}else{if(S.hp<3){S.hp++;say(pick(LINES.rep),3);}else{S.pts+=50;say('Chapa perfecta. Toma 50 puntos extra.',3);}beep(700,.2,'triangle');}}
+function collect(k){if(k===0){medalAdd('pins',1);S.boost=8;say(pick(LINES.pin),3);announce('¡PINCHO DE ORO!',C.amb);beep(1000,.15,'triangle');}else{if(S.hp<3){S.hp++;say(pick(LINES.rep),3);}else{S.pts+=50;say('Chapa perfecta. Toma 50 puntos extra.',3);}beep(700,.2,'triangle');}}
 function mkBoss(){var h=45+25*(S.stage-1);boss={x:0,z:-60,tz:-10.5,hp:h,max:h,t:0,f:1.5,fl:0,ph:0,R:BM[S.stage-1].R*1.5};announce('¡JEFE!',C.red);say(LINES.boss[S.stage-1],4.5);beep(150,.6,'sawtooth');}
 function bossFire(){var st=S.stage,n=boss.ph++,bx2=boss.x,bz=boss.z+1.6,dx=S.x-bx2,dz=S.z-bz,l=Math.hypot(dx,dz),i;
 function f(ox,sp2){eb.push({x:bx2,z:bz,vx:dx/l*sp2+(ox||0),vz:dz/l*sp2});}
@@ -445,7 +469,7 @@ else if(st===3){if(n%2){for(i=0;i<10;i++){var a=i/10*6.283+n*.3;eb.push({x:bx2,z
 else if(st===4){for(i=0;i<4;i++)f(Math.sin(n*.5+i*1.57)*3,10+i);boss.f=.5;}
 else{if(n%3===0){for(i=0;i<14;i++){var a2=i/14*6.283+n*.2;eb.push({x:bx2,z:bz,vx:Math.cos(a2)*4.2,vz:Math.abs(Math.sin(a2))*4+6});}boss.f=.9;}else{for(i=-2;i<=2;i++)f(i*1.1,12.5);boss.f=.7;}}
 beep(260,.08,'square',.02);}
-function defeat(){expl(boss.x,boss.z,50,[1,.5,.2],.6,1.2);flashW=.6;shake=.8;S.pts+=500;beep(80,.8,'sawtooth',.1);eb=[];say(LINES.down[S.stage-1],4);boss=null;
+function defeat(){medalAdd('bosses',1);expl(boss.x,boss.z,50,[1,.5,.2],.6,1.2);flashW=.6;shake=.8;S.pts+=500;beep(80,.8,'sawtooth',.1);eb=[];say(LINES.down[S.stage-1],4);boss=null;
 if(S.stage===5){end(true);return;}S.phase='clear';S.pt=3;announce('ETAPA '+S.stage+' COMPLETA',C.amb);if(S.hp<3)S.hp++;}
 function startLie(){var pool=['arrow','trap','fake','noshoot','recalc','arrow','trap','recalc'];if(INVERT)pool.push('mirror','mirror');var k=pick(pool);if(k==='fake'&&S.phase==='boss')k='recalc';
 if(k==='mirror'){lie={k:k,t:5};say(pick(LINES.mirror),4);beep(300,.25,'sawtooth');}
@@ -457,19 +481,26 @@ else{lie={k:k,t:3.2};say('',0);beep(180,.5,'sawtooth');}}
 function endLie(){if(lie.k==='trap'&&trap&&!trap.pressed)say(pick(LINES.trapOk),3);lie=null;trap=null;S.next=S.t+6+Math.random()*3;}
 function hit(){if(S.inv>0||S.sh>0)return;S.hp--;S.inv=1.1;shake=.5;tint=.5;beep(120,.3,'sawtooth');if(S.hp<=0)end(false);else say(S.hp===1?pick(LINES.low):pick(LINES.hit),2.8);}
 function end(win){state='over';S.win=win;if(win)S.pts+=1000;var sc=Math.floor(S.pts);S.score=sc;if(S.mode==='quiz'){if(S.qc>bestQ){bestQ=S.qc;try{localStorage.setItem('p3_bestq',bestQ)}catch(e){}}}else if(sc>best){best=sc;try{localStorage.setItem('p3_best',best)}catch(e){}}
-shareMsg=S.mode==='quiz'?('Soy "'+rankOf(S.qc)+'" de Valladolid: acerté '+S.qc+' preguntas (mejor racha '+S.bst+') en "Perdido en Pucela 3D". ¿Y tú?'):win?'¡Llegué a mi destino en "Perdido en Pucela 3D"! '+sc+' pts. ¿Te atreves?':'Llegué a la etapa '+S.stage+' de 5 ('+sc+' pts) en "Perdido en Pucela 3D", con un GPS que miente. ¿Me superas?';
+medalAdd('points',sc);saveMedals();if(S.mode==='quiz'){medalSetMax('quizStreak',S.bst);if(S.qn>0&&S.qn===S.qc)medalAdd('perfectQuizzes',1);}else if(S.win){medalAdd('classicWins',1);if(S.hp===3)medalAdd('noDamageWins',1);}shareMsg=S.mode==='quiz'?('Soy "'+rankOf(S.qc)+'" de Valladolid: acerté '+S.qc+' preguntas (mejor racha '+S.bst+') en "Perdido en Pucela 3D". ¿Y tú?'):win?'¡Llegué a mi destino en "Perdido en Pucela 3D"! '+sc+' pts. ¿Te atreves?':'Llegué a la etapa '+S.stage+' de 5 ('+sc+' pts) en "Perdido en Pucela 3D", con un GPS que miente. ¿Me superas?';
 shutUp();bubble.t=win?LINES.win:pick(LINES.over);bubble.ttl=99;lie=null;trap=null;beep(win?600:90,.7,win?'triangle':'sawtooth');}
 function px(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
 cv.addEventListener('pointerdown',function(e){e.preventDefault();var p=px(e);initAudio();
 if(state!=='menu'&&S&&S.mode==='quiz'&&p.x>W-84&&p.x<W-46&&p.y>56&&p.y<86){voiceOn=!voiceOn;try{localStorage.setItem('p3_voz',voiceOn?'1':'0')}catch(e){}if(!voiceOn)shutUp();return;}
 if(state!=='menu'&&p.x>W-46&&p.y>54&&p.y<92){toggleMute();if(mute)shutUp();return;}
-if(state==='menu'){if(p.x>W-54&&p.y<54){toggleMute();return;}if(p.y>H-272&&p.y<H-228){carIdx=(carIdx+(p.x<W/2?3:1))%4;try{localStorage.setItem('p3_car',carIdx)}catch(e){}return;}if(p.y>H-212&&p.y<H-152)reset('classic');else if(p.y>H-146&&p.y<H-84)reset('quiz');return;}
+if(state==='menu'){
+if(menuPanel==='medals'){if(p.y>H-58&&p.x<105){menuPanel='main';beep(420,.06,'triangle',.025);return;}if(p.y>H-58&&p.x<190){medalPage=Math.max(0,medalPage-1);return;}if(p.y>H-58&&p.x>235){medalPage=Math.min(4,medalPage+1);return;}return;}
+if(menuPanel==='help'){if(p.y>H-112){menuPanel='main';beep(420,.06,'triangle',.025);}return;}
+if(p.y>H-370&&p.y<H-340){menuPanel='medals';medalPage=0;beep(760,.08,'triangle',.04);return;}
+if(p.y>H-330&&p.y<H-286){menuPanel='help';beep(620,.07,'triangle',.03);return;}
+if(p.y>H-272&&p.y<H-228){carIdx=(carIdx+(p.x<W/2?3:1))%4;try{localStorage.setItem('p3_car',carIdx)}catch(e){}beep(520,.05,'triangle',.025);return;}
+if(p.y>H-212&&p.y<H-152)reset('classic');else if(p.y>H-146&&p.y<H-84)reset('quiz');return;}
 if(state==='over'){if(S.dead<0.5)return;if(p.y>438&&p.y<480&&p.x>44&&p.x<316){doShare();return;}if(p.y>490&&p.y<532){if(p.x>44&&p.x<176){reset();return;}if(p.x>184&&p.x<316){toMenu();return;}}return;}
 if(trap&&!trap.pressed&&p.x>trap.x&&p.x<trap.x+trap.w&&p.y>trap.y&&p.y<trap.y+trap.h){trap.pressed=true;
 if(trap.real){S.sh=4;say(pick(LINES.trapReal),3);announce('¡ATAJO REAL!',C.cy);beep(900,.2,'triangle');}
 else{say(pick(LINES.trapBad),3);announce('¡TRAMPA!',C.red);shake=.8;tint=.6;beep(100,.4,'sawtooth');for(var i=0;i<6;i++){spawnObs();var a=obs[obs.length-1];a.x=S.x+(Math.random()-.5)*2.6;a.z=-22-i*6;}}
 lie.t=Math.min(lie.t,1.2);return;}
 ptr={x:p.x,y:p.y,sx:p.x,sy:p.y,ox:S.x,oz:S.z};cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('wheel',function(e){if(state==='menu'&&menuPanel==='medals'){e.preventDefault();medalPage=Math.max(0,Math.min(4,medalPage+(e.deltaY>0?1:-1)));}},{passive:false});
 cv.addEventListener('pointermove',function(e){if(!ptr)return;var p=px(e);ptr.x=p.x;ptr.y=p.y;});
 function up(){ptr=null}cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function doShare(){var t=shareMsg+(GAME_URL?' '+GAME_URL:'');
@@ -479,9 +510,9 @@ try{if(navigator.share){navigator.share({text:t}).catch(function(e){if(e&&e.name
 try{navigator.clipboard.writeText(t).then(ok,fb);}catch(e){fb();}}
 // música procedural
 var mute=false;try{mute=localStorage.getItem('p3_mute')==='1'}catch(e){}
-var mg=null,comp=null,nb=null,step=0,nextT=0,musicOn=false;
+var mg=null,nb=null,step=0,nextT=0,musicOn=false;
 var ROOT=[130.81,98,110,87.31],CH=[[261.63,329.63,392],[196,246.94,293.66],[220,261.63,329.63],[174.61,220,261.63]];
-function getAC(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=6;comp.attack.value=.004;comp.release.value=.16;mg=ac.createGain();mg.gain.value=mute?0:.72;mg.connect(comp);comp.connect(ac.destination);nb=ac.createBuffer(1,Math.floor(ac.sampleRate*.2),ac.sampleRate);var d=nb.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;}catch(e){ac=null;}}return ac;}
+function getAC(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=mute?0:.5;mg.connect(ac.destination);nb=ac.createBuffer(1,Math.floor(ac.sampleRate*.2),ac.sampleRate);var d=nb.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;}catch(e){ac=null;}}return ac;}
 function tone(f,t,d,ty,v,fl){var o=ac.createOscillator(),g=ac.createGain(),F=ac.createBiquadFilter();o.type=ty;o.frequency.value=f;F.type='lowpass';F.frequency.value=fl||2000;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(F);F.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.05);}
 function hat(t,v){var s=ac.createBufferSource(),g=ac.createGain(),F=ac.createBiquadFilter();s.buffer=nb;F.type='highpass';F.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(F);F.connect(g);g.connect(mg);s.start(t);s.stop(t+.06);}
 function kick(t){var o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(mg);o.start(t);o.stop(t+.18);}
@@ -495,7 +526,7 @@ if(st%2===0||inten>.5)tone(ch[(st*3+bar)%3]*2,t,.18,'square',.022+.014*inten,220
 nextT+=.14-.02*inten;step++;}}
 setInterval(sched,60);
 function initAudio(){getAC();if(ac&&ac.state==='suspended')ac.resume();if(ac&&!musicOn){musicOn=true;nextT=ac.currentTime+.1;}}
-function toggleMute(){mute=!mute;try{localStorage.setItem('p3_mute',mute?'1':'0')}catch(e){}if(mg&&ac)mg.gain.setTargetAtTime(mute?0:.72,ac.currentTime,.04);}
+function toggleMute(){mute=!mute;try{localStorage.setItem('p3_mute',mute?'1':'0')}catch(e){}if(mg)mg.gain.value=mute?0:.5;}
 document.addEventListener('visibilitychange',function(){if(!ac)return;if(document.hidden)ac.suspend();else ac.resume();});
 
 // ---------- modo preguntas ----------
@@ -514,7 +545,7 @@ function quizUpdate(dt,ws){var Q=S.qs;Q.t+=dt;
 if(Q.ph==='run'){S.spawn-=dt;if(S.spawn<=0){spawnObs();S.spawn=.95;}S.cr-=dt;if(S.cr<=0){spawnCross();S.cr=4+Math.random()*2;}if(Q.t>5.5)askQ();}
 else{Q.gz+=ws*dt;
 if(Q.ph==='ask'&&Q.gz>=S.z-.2){var lane=S.x<-1?0:S.x>1?2:1;Q.lane=lane;Q.ph='res';Q.t=0;S.qn++;speak((lane===Q.ci?'Correcto. ':'Fallaste. Era la '+GL[Q.ci]+'. ')+Q.q.f);
-if(lane===Q.ci){S.qc++;S.st++;S.bst=Math.max(S.bst,S.st);S.pts+=100+20*Math.min(S.st,10);Q.ok=true;announce('¡CORRECTO!',C.cy,S.st>1?'racha x'+S.st:'');flashW=.25;beep(880,.2,'triangle');beep(1320,.25,'triangle');if(S.st%5===0)pks.push({x:S.x,z:S.z-14,k:0,t:0});}
+if(lane===Q.ci){S.qc++;S.st++;S.bst=Math.max(S.bst,S.st);medalAdd('quizCorrect',1);medalAdd('quiz',1);medalSetMax('quizStreak',S.bst);medalAdd(Q.q.c||'Pucela',1);S.pts+=100+20*Math.min(S.st,10);Q.ok=true;announce('¡CORRECTO!',C.cy,S.st>1?'racha x'+S.st:'');flashW=.25;beep(880,.2,'triangle');beep(1320,.25,'triangle');if(S.st%5===0)pks.push({x:S.x,z:S.z-14,k:0,t:0});}
 else{S.st=0;Q.ok=false;announce('¡FALLASTE!',C.red,'Era la '+GL[Q.ci]);hit();}
 var nt=Math.floor(S.qn/6)%5;if(nt!==theme&&state==='play'){theme=nt;S.stage=nt+1;layout();flashW=.6;}}
 else if(Q.ph==='res'&&Q.t>3.6){S.qs={ph:'run',t:0};}}}
@@ -540,7 +571,7 @@ for(var i7=0;i7<eyes.length;i7++){var ey=eyes[i7];ey.z+=ws*dt;if(ey.z>16){ey.z-=
 for(var q2=parts.length-1;q2>=0;q2--){var a0=parts[q2];a0.x+=a0.vx*dt;a0.y+=a0.vy*dt;a0.z+=a0.vz*dt;a0.vy-=6*dt;if(a0.y<.05)a0.y=.05;a0.l-=dt;if(a0.l<=0)parts.splice(q2,1);}
 if(state==='over'){S.dead+=dt;return;}
 if(state!=='play')return;
-S.t+=dt;S.pts+=dt*10;S.inv=Math.max(0,S.inv-dt);S.sh=Math.max(0,S.sh-dt);S.boost=Math.max(0,S.boost-dt);
+S.t+=dt;S.pts+=dt*10;if(S.mode!=='quiz'){medalStats.driveSeconds=(medalStats.driveSeconds||0)+dt;medalStats.driving=(medalStats.driving||0)+dt;medalSaveClock+=dt;if(medalSaveClock>=5){saveMedals();medalSaveClock=0;}}S.inv=Math.max(0,S.inv-dt);S.sh=Math.max(0,S.sh-dt);S.boost=Math.max(0,S.boost-dt);
 CUR.t+=dt;var qask=S.mode==='quiz'&&S.qs&&S.qs.ph==='ask';
 if(CUR.ph==='straight'){if(CUR.t>CUR.wait&&!qask&&S.phase!=='boss'){var sg=Math.random()<.5?-1:1;CUR.ph='curve';CUR.t=0;CUR.dur=rnd(3.5,6);CUR.tgt=sg*rnd(.0008,.0016);say(sg>0?pick(LINES.curvaD):pick(LINES.curvaI),3.5);}}
 else if(CUR.t>CUR.dur||qask){CUR.ph='straight';CUR.t=0;CUR.wait=rnd(6,10);CUR.tgt=0;}
@@ -553,7 +584,7 @@ if(Math.random()<.5)parts.push({x:S.x+(Math.random()-.5)*.3,y:.3,z:S.z+1.2,vx:(M
 S.fire-=dt;if(S.fire<=0&&!(lie&&lie.k==='noshoot')){S.fire=.17;shoot();}
 for(var b=pb.length-1;b>=0;b--){pb[b].z-=72*dt;pb[b].x+=pb[b].vx*dt;if(pb[b].z<-58)pb.splice(b,1);}
 if(S.phase==='field'){S.ft-=dt;S.spawn-=dt;if(S.spawn<=0){spawnObs();S.spawn=Math.max(.3,.78-S.stage*.07);}if(S.ft<=0){S.phase='boss';mkBoss();}S.cr-=dt;if(S.stage>=2&&S.cr<=0){spawnCross();S.cr=(theme===3?5.5:3.5)+Math.random()*2.5;}}
-else if(S.phase==='clear'){S.pt-=dt;if(S.pt<=0){S.stage++;theme=S.stage-1;layout();flashW=.7;S.phase='field';S.ft=18+3*S.stage;announce('ETAPA '+S.stage,C.cy,STAGES[S.stage-1]);say(LINES.stage[S.stage-2],4);S.nf=STAGEF[S.stage-1];S.idle=5.5;}}
+else if(S.phase==='clear'){S.pt-=dt;if(S.pt<=0){S.stage++;medalSetMax('stages',Math.max(medalStats.stages||0,S.stage));theme=S.stage-1;layout();flashW=.7;S.phase='field';S.ft=18+3*S.stage;announce('ETAPA '+S.stage,C.cy,STAGES[S.stage-1]);say(LINES.stage[S.stage-2],4);S.nf=STAGEF[S.stage-1];S.idle=5.5;}}
 if(S.mode==='quiz')quizUpdate(dt,ws);
 for(var j=obs.length-1;j>=0;j--){var a=obs[j],z0=a.z;a.z+=ws*dt;a.x+=a.vx*dt;a.fl=Math.max(0,a.fl-dt);
 if(!a.p&&a.z>S.z){a.p=true;S.pts+=2;}
@@ -650,12 +681,57 @@ if(boss&&boss.t<2.4){var wv=.5+.5*Math.sin(boss.t*9),vg=ctx.createRadialGradient
 if(flashW>0){ctx.fillStyle='rgba(255,255,255,'+Math.min(.8,flashW)+')';ctx.fillRect(-10,-10,W+20,H+20);}
 if(tint>0){ctx.fillStyle='rgba(255,40,20,'+tint*.35+')';ctx.fillRect(-10,-10,W+20,H+20);}
 if(state==='over')overUI();}
-function menuUI(){ctx.fillStyle='rgba(5,7,24,.4)';ctx.fillRect(0,0,W,H);ctx.strokeStyle=mute?C.red:C.cy;ctx.lineWidth=1.5;ctx.strokeRect(W-46,14,34,26);mono(mute?'MUTE':'SFX',W-29,31,10,mute?C.red:C.cy,'center');pin(W/2,86,42,false);txt('PERDIDO EN',W/2,190,36,C.ink,'center');txt('PUCELA',W/2,244,54,C.cy,'center');txt('3D',W/2,282,26,C.amb,'center');
-wrap('GPS: Bienvenido a Pucela. Todo está perfectamente indicado.',50,320,260,18,13,C.amb);
-mono('Y no te fíes del GPS.',W/2,H-284,12,C.red,'center');ctx.fillStyle='rgba(8,12,34,.7)';ctx.fillRect(40,H-270,280,40);ctx.strokeStyle=C.amb;ctx.lineWidth=2;ctx.strokeRect(40,H-270,280,40);txt('◀',60,H-243,22,C.amb,'center');txt('▶',300,H-243,22,C.amb,'center');mono('COCHE',W/2,H-257,10,'#7e8bc0','center');txt(CNAMES[carIdx],W/2,H-239,17,C.ink,'center');
-ctx.fillStyle='rgba(200,164,255,.2)';ctx.fillRect(40,H-212,280,60);ctx.strokeStyle=C.cy;ctx.lineWidth=2;ctx.strokeRect(40,H-212,280,60);txt('MODO CLÁSICO',W/2,H-186,20,C.cy,'center');mono('5 etapas · 5 jefes',W/2,H-166,12,C.ink,'center');
-ctx.fillStyle='#ffc233';ctx.fillRect(40,H-146,280,62);txt('MODO PREGUNTAS',W/2,H-120,20,'#1a1030','center');mono('Valladolid: ¿A, B o C?',W/2,H-98,12,'#1a1030','center');
-if(best||bestQ)mono('Mejor: '+best+' pts  ·  '+bestQ+' aciertos',W/2,H-52,12,'#7e8bc0','center');}
+function roundBox(x,y,w,h,r,fill,stroke,lw){
+ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();
+if(stroke){ctx.lineWidth=lw||1.5;ctx.strokeStyle=stroke;ctx.stroke();}
+}
+
+function medalBadge(x,y,r,level,icon){var cols=['#9aa4bc','#b87945','#c8d2df','#f2c65d','#9d83ed','#6ce5e8'];var col=cols[level];ctx.save();ctx.translate(x,y);ctx.shadowColor=level?col:'#11182e';ctx.shadowBlur=level?12:2;ctx.fillStyle=level?'#18213b':'#11172b';ctx.beginPath();ctx.arc(0,0,r+5,0,Math.PI*2);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=level?3:2;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();ctx.strokeStyle=level?'rgba(255,255,255,.65)':'#343d5d';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,r-5,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.font='20px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=level?1:.35;ctx.fillText(level?icon:'🔒',0,1);ctx.restore();}
+function medalsUI(){ctx.fillStyle='rgba(3,5,20,.96)';ctx.fillRect(0,0,W,H);roundBox(12,14,W-24,72,12,'rgba(9,15,43,.98)','#6679ff',1.5);txt('ARCHIVO DE MEDALLAS',W/2,43,20,C.amb,'center');var got=0;MEDALS.forEach(function(m){got+=medalTier(m);});mono('COLECCIÓN · '+got+' / '+(MEDALS.length*5)+' NIVELES',W/2,68,10,C.ink,'center');
+var start=medalPage*12;for(var i=0;i<12;i++){var m=MEDALS[start+i];if(!m)continue;var col=i%3,row=Math.floor(i/3),x=12+col*112,y=100+row*112;var lvl=medalTier(m),v=medalStats[m.key]||0;roundBox(x,y,104,104,10,'rgba(12,20,48,.94)',lvl?'rgba(118,140,255,.7)':'rgba(80,92,140,.35)',1);medalBadge(x+52,y+34,22,lvl,m.icon);txt(m.name,x+52,y+70,10,lvl?C.ink:'#7d87a8','center');var tierNames=['SIN OBTENER','BRONCE','PLATA','ORO','PLATINO','ÓNIX'];mono(tierNames[lvl],x+52,y+85,8,lvl? '#ffc95a':'#68718f','center');mono(v+' / '+m.goal,x+52,y+97,8,'#929fc8','center');}
+roundBox(14,H-48,86,32,8,'rgba(34,42,78,.95)','#7885bd',1);txt('VOLVER',57,H-27,12,C.ink,'center');roundBox(110,H-48,62,32,8,'rgba(34,42,78,.95)','#7885bd',1);txt('◀',141,H-27,17,C.ink,'center');mono('PÁGINA '+(medalPage+1)+' / 5',W/2,H-27,10,C.amb,'center');roundBox(248,H-48,98,32,8,'rgba(34,42,78,.95)','#7885bd',1);txt('▶ SIGUIENTE',297,H-27,10,C.ink,'center');
+}
+function menuUI(){
+if(menuPanel==='medals'){medalsUI();return;}
+ctx.fillStyle='rgba(3,5,20,.48)';ctx.fillRect(0,0,W,H);
+ctx.save();ctx.globalAlpha=.18;ctx.strokeStyle='#5e6cff';ctx.lineWidth=1;
+for(var yy=18;yy<H;yy+=24){ctx.beginPath();ctx.moveTo(12,yy);ctx.lineTo(W-12,yy);ctx.stroke();}ctx.restore();
+roundBox(12,18,W-24,82,14,'rgba(7,12,35,.88)','#5365ff',1.5);
+ctx.save();ctx.shadowColor='#9b62ff';ctx.shadowBlur=18;
+txt('PERDIDO EN',W/2,48,25,C.ink,'center');txt('PUCELA',W/2,82,38,C.cy,'center');ctx.restore();
+roundBox(W/2-24,105,48,25,8,'#ffc233','#fff0b0',1);txt('3D',W/2,123,17,'#17102c','center');
+mono('ARCADE EDITION  ·  VALLADOLID',W/2,153,10,'#b7c5ff','center');
+roundBox(26,174,W-52,58,12,'rgba(9,17,45,.78)','rgba(91,113,255,.55)',1);
+wrap('GPS: Bienvenido a Pucela. Todo está perfectamente indicado…',42,195,W-84,16,12,C.amb);
+mono('NO TE FÍES DEL GPS.',W/2,220,10,C.red,'center');
+roundBox(40,H-276,280,48,12,'rgba(8,12,34,.9)',C.amb,1.5);
+txt('◀',61,H-245,22,C.amb,'center');txt('▶',299,H-245,22,C.amb,'center');
+mono('TU VEHÍCULO',W/2,H-263,9,'#8997ce','center');txt(CNAMES[carIdx].toUpperCase(),W/2,H-241,15,C.ink,'center');
+roundBox(70,H-370,220,30,10,'rgba(32,23,70,.96)','#d5a84c',1);mono('🏅  ÁLBUM DE MEDALLAS',W/2,H-351,11,'#ffd56b','center');
+roundBox(70,H-326,220,30,10,'rgba(30,45,95,.9)','#6f82ff',1);
+mono('¿CÓMO SE JUEGA?  ·  INSTRUCCIONES',W/2,H-307,9,'#e1e7ff','center');
+ctx.save();ctx.shadowColor='#a45dff';ctx.shadowBlur=15;
+roundBox(40,H-212,280,60,13,'rgba(45,28,92,.96)',C.cy,2);ctx.restore();
+txt('MODO CLÁSICO',W/2,H-185,18,C.ink,'center');
+mono('CONDUCE · DISPARA · SUPERA 5 JEFES',W/2,H-165,9,'#d7c8ff','center');
+ctx.save();ctx.shadowColor='#ffc233';ctx.shadowBlur=16;
+roundBox(40,H-146,280,62,13,'#ffc233','#fff1a8',2);ctx.restore();
+txt('MODO PREGUNTAS',W/2,H-119,18,'#211333','center');
+mono('PREGUNTAS DE VALLADOLID · A / B / C',W/2,H-98,9,'#3b2852','center');
+if(best||bestQ){roundBox(42,H-62,276,24,8,'rgba(8,12,34,.8)','rgba(125,142,220,.45)',1);mono('RÉCORD '+best+' PTS   ·   '+bestQ+' ACIERTOS',W/2,H-46,9,'#aab8f0','center');}
+if(menuPanel==='help'){
+ctx.fillStyle='rgba(2,4,18,.91)';ctx.fillRect(18,166,W-36,H-292);
+roundBox(22,174,W-44,H-304,14,'rgba(10,17,44,.99)',C.cy,2);
+txt('GUÍA RÁPIDA',W/2,207,22,C.amb,'center');
+mono('CONTROLES',W/2,237,11,C.cy,'center');
+wrap('Desliza el dedo o el ratón horizontalmente para cambiar de carril. En el modo clásico, esquiva obstáculos, recoge pinchos y dispara a los jefes.',42,258,W-84,17,12,C.ink);
+mono('MODO PREGUNTAS',W/2,333,11,C.cy,'center');
+wrap('Elige el carril A, B o C que corresponda a la respuesta correcta. Aprende curiosidades de Valladolid mientras juegas.',42,354,W-84,17,12,C.ink);
+mono('CONSEJOS',W/2,425,11,C.cy,'center');
+wrap('Tienes tres puntos de chapa. Recoge reparaciones cuando aparezcan. Puedes cambiar de coche desde el menú y silenciar el sonido durante la partida. Tus medallas se guardan automáticamente en este navegador.',42,446,W-84,17,12,C.ink);
+roundBox(70,H-112,220,42,12,'#ffc233','#fff1a8',1.5);txt('VOLVER AL MENÚ',W/2,H-85,14,'#211333','center');
+}
+}
 function overUI(){ctx.fillStyle='rgba(5,7,26,.9)';ctx.fillRect(30,230,W-60,330);ctx.strokeStyle=S.win?C.cy:C.red;ctx.lineWidth=2;ctx.strokeRect(30,230,W-60,330);
 txt(S.win?'¡LLEGASTE A TU DESTINO!':'FIN DEL VIAJE',W/2,275,S.win?20:26,S.win?C.cy:C.red,'center');if(S.mode==='quiz'){mono('Aciertos: '+S.qc+' · racha máx. '+S.bst,W/2,310,15,C.ink,'center');mono(rankOf(S.qc),W/2,334,15,C.amb,'center');}else{mono('Etapa '+S.stage+'/5 · '+S.score+' puntos',W/2,310,16,C.ink,'center');mono(S.score>=best&&S.score>0?'¡Nuevo récord!':'Mejor: '+best,W/2,334,14,C.amb,'center');}
 wrap(bubble.t,52,372,W-104,17,13,C.amb);ctx.fillStyle=C.cy;ctx.fillRect(44,440,272,38);txt('COMPARTIR',W/2,466,17,'#04101a','center');ctx.fillStyle='#ffc233';ctx.fillRect(44,490,132,42);txt('REINTENTAR',110,517,15,'#1a1030','center');ctx.fillStyle='rgba(200,164,255,.25)';ctx.fillRect(184,490,132,42);ctx.strokeStyle=C.cy;ctx.lineWidth=2;ctx.strokeRect(184,490,132,42);txt('MENÚ',250,517,15,C.cy,'center');
@@ -664,7 +740,7 @@ layout();
 var last=performance.now();
 var qa=0,qk=0,qcool=4;
 function loop(n){var raw=(n-last)/1000,dt=Math.min(.05,raw);last=n;now+=dt;update(dt);render(now);drawUI();
-if(raw<.5){qa+=raw;qk++;qcool-=raw;if(qa>1.5){var fp=qk/qa;qa=0;qk=0;if(qcool<=0){if(fp<32&&QL>.65){QL=Math.max(.65,QL-.12);fit();qcool=2.5;}else if(fp>57&&QL<1){QL=Math.min(1,QL+.1);fit();qcool=6;}}}}
+if(raw<.5){qa+=raw;qk++;qcool-=raw;if(qa>1.5){var fp=qk/qa;qa=0;qk=0;if(qcool<=0){if(fp<38&&QL>.5){QL=Math.max(.5,QL-.17);fit();qcool=2;}else if(fp>57&&QL<1){QL=Math.min(1,QL+.1);fit();qcool=6;}}}}
 requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 })();
