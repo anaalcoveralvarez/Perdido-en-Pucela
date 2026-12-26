@@ -1,0 +1,20 @@
+PERDIDO EN PUCELA 3D — ARCADE EDITION
+
+CÓMO ABRIR
+1. Descomprime el ZIP completo.
+2. Mantén index.html y preguntas.js en la misma carpeta.
+3. Abre index.html con Chrome, Edge o Firefox. En móvil, juega en vertical.
+
+CONTROLES
+- Desliza el dedo o el ratón horizontalmente para cambiar de carril.
+- En el modo preguntas, selecciona el carril A, B o C de la respuesta correcta.
+- El sonido se puede silenciar desde el icono de audio.
+
+INCLUYE
+- Modo clásico: cinco etapas y cinco jefes.
+- Modo preguntas: banco de preguntas de Valladolid.
+- Cuatro vehículos seleccionables.
+- Récords guardados localmente en el navegador.
+- Nueva portada arcade y guía rápida integrada.
+
+Se conserva el motor 3D y las mecánicas originales. Las preguntas se pueden ampliar editando preguntas.js.
