@@ -1,6 +1,13 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#070b20"><meta name="description" content="Perdido en Pucela 3D: arcade de conducción y preguntas sobre Valladolid."><title>Perdido en Pucela 3D</title>
-<style>html,body{margin:0;height:100%;background:#05071a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,sans-serif;overscroll-behavior:none}#w{position:absolute;left:50%;top:0;transform:translateX(-50%)}canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}</style></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b20"><meta name="description" content="Perdido en Pucela 3D: arcade de conducción y preguntas sobre Valladolid."><link rel="icon" href="data:,"><title>Perdido en Pucela 3D</title>
+<style>
+html,body{margin:0;width:100%;height:100%;background:#05071a radial-gradient(circle at 50% 20%,#18215a 0,#080c28 42%,#05071a 78%);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,sans-serif;overscroll-behavior:none}
+body{position:fixed;inset:0;height:100vh;height:100dvh;min-height:320px}
+#w{position:absolute;left:50%;top:0;transform:translateX(-50%);overflow:hidden;box-shadow:0 0 50px rgba(7,10,32,.75)}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;-webkit-tap-highlight-color:transparent}
+@media (min-width:900px) and (min-height:700px){#w{border-radius:18px;border:1px solid rgba(207,232,255,.12)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head>
 <body><div id="w"><canvas id="g" aria-label="Escenario 3D del juego"></canvas><canvas id="c" aria-label="Interfaz y controles de Perdido en Pucela 3D"></canvas></div><script>
 /* BANCO DE PREGUNTAS INTEGRADO — Valladolid */
 /* PREGUNTAS DE VALLADOLID (solo la ciudad)
@@ -176,8 +183,8 @@ if(!gl){document.body.innerHTML='<p style="color:#fff;font:16px sans-serif;paddi
 var C={cy:'#c8a4ff',red:'#ff4a2b',amb:'#ffc233',ink:'#cfe8ff'},MONO='"Courier New",monospace',SANS='"Trebuchet MS",Verdana,sans-serif';
 var best=0,bestQ=0;try{best=+localStorage.getItem('p3_best')||0;bestQ=+localStorage.getItem('p3_bestq')||0}catch(e){}
 var ac=null,GAME_URL='https://brumagames.itch.io/perdido-en-pucela';
-var QL=1;function fit(){var cw=window.innerWidth,ch=window.innerHeight,w=Math.min(cw,ch*9/16),r=window.devicePixelRatio||1;wr.style.width=w+'px';wr.style.height=ch+'px';cv.width=Math.round(w*r);cv.height=Math.round(ch*r);var g=Math.min(r,1.75)*QL;gc.width=Math.round(w*g);gc.height=Math.round(ch*g);H=Math.max(560,Math.min(900,Math.round(W*ch/w)));}
-window.addEventListener('resize',fit);fit();
+var QL=1;function fit(){var vv=window.visualViewport,cw=vv?vv.width:window.innerWidth,ch=vv?vv.height:window.innerHeight,w=Math.min(cw,ch*9/16),r=window.devicePixelRatio||1;wr.style.width=w+'px';wr.style.height=ch+'px';wr.style.top=((vv&&vv.offsetTop)||0)+'px';cv.width=Math.round(w*r);cv.height=Math.round(ch*r);var g=Math.min(r,1.75)*QL;gc.width=Math.round(w*g);gc.height=Math.round(ch*g);H=Math.max(560,Math.min(900,Math.round(W*ch/w)));ctx.setTransform(1,0,0,1,0,0);}
+window.addEventListener('resize',fit);if(window.visualViewport){window.visualViewport.addEventListener('resize',fit);window.visualViewport.addEventListener('scroll',fit);}fit();
 function beep(f,d,t,v){try{if(!getAC()||!mg)return;var o=ac.createOscillator(),g=ac.createGain();o.type=t||'square';o.frequency.value=f;g.gain.value=v||.07;o.connect(g);g.connect(mg);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d);}catch(e){}}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function rnd(a,b){return a+Math.random()*(b-a);}
