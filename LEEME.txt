@@ -2,7 +2,7 @@ PERDIDO EN PUCELA 3D — EDICIÓN COLECCIONISTA
 
 ARCHIVO PRINCIPAL
 - index.html: juego completo y autónomo. Incluye el banco original de preguntas, interfaz arcade y sistema de medallas. No necesita cargar preguntas.js aparte.
-- preguntas.js: copia de seguridad del banco original, por si quieres editar o ampliar las preguntas en el futuro.
+- preguntas.js: copia editable del banco de preguntas; no se carga en ejecución. Si amplías el banco, refleja los cambios en index.html y en preguntas.js para mantener ambas copias sincronizadas.
 
 PUBLICACIÓN EN GITHUB PAGES
 Puedes sustituir el index.html del repositorio por este archivo. No necesitas borrar preguntas.js; puede quedarse como copia de seguridad.
