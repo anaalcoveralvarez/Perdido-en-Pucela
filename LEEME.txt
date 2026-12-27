@@ -12,3 +12,9 @@ Incluye 60 medallas originales con cinco niveles: bronce, plata, oro, platino y 
 
 IMPORTANTE
 Los datos guardados pertenecen al navegador y dispositivo donde se juega. Si se borran los datos del sitio o se cambia de dispositivo/navegador, el progreso local puede perderse.
+
+APK PARA ANDROID
+- Requisitos para compilar localmente: Node.js 22 o posterior, Java 21 y Android SDK.
+- Instala las dependencias con `npm ci` y genera el APK de depuración con `npm run android:apk`.
+- El archivo se crea en `android/app/build/outputs/apk/debug/app-debug.apk`. Es un APK de prueba; para publicar en Google Play hace falta firmar una versión de lanzamiento.
+- También puedes ejecutar manualmente la acción «Android APK» en GitHub Actions. Descarga el artefacto `perdido-en-pucela-android-debug` cuando termine.
