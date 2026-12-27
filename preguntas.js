@@ -162,3 +162,17 @@ Q('¿Qué cubre la Plaza Mayor durante el Sermón de las Siete Palabras?','Grand
 Q('¿Qué lee el pregonero a caballo antes del Sermón?','Un soneto',['Una carta','Un telegrama','Un bando'],'Semana Santa',3,'Una tradición muy vallisoletana.',2);
 Q('¿Dónde duermen muchas tallas de los pasos el resto del año?','Museo Nacional de Escultura',['La Catedral','Museo Oriental','El Ayuntamiento'],'Semana Santa',2,'Y se pueden visitar fuera de Semana Santa.',2);
 Q('¿Qué dulce típico de Semana Santa se asocia a Valladolid?','Las hojuelas',['Las torrijas','Las marañuelas','Las flores'],'Dulces',3,'Crujientes y dignas de procesión.',2);
+
+/* ---- AMPLIACIÓN 4: RINCONES DE LA CIUDAD ---- */
+Q('¿Qué galería comercial cubierta del siglo XIX conserva una cúpula acristalada?','Pasaje Gutiérrez',['Mercado del Val','Pasaje de Lodares','Galería de las Colecciones Reales'],'Lugares',2,'Un pasaje histórico con tiendas y estructura de hierro y cristal.',1);
+Q('¿En qué año se inauguró el Pasaje Gutiérrez?','1886',['1866','1896','1906'],'Lugares',3,'Es una de las galerías comerciales históricas de Valladolid.',1);
+Q('¿Quién proyectó el Pasaje Gutiérrez?','Jerónimo Ortiz de Urbina',['Juan de Herrera','Alonso Berruguete','Juan de Villanueva'],'Lugares',3,'El arquitecto vallisoletano diseñó esta galería cubierta.',1);
+Q('¿Qué mercado tradicional se encuentra en la Plaza del Val?','Mercado del Val',['Mercado de Portugalete','Mercado de San Benito','Mercado de las Delicias'],'Lugares',1,'Una parada clásica del centro para comprar y comer.',1);
+Q('¿Qué palacio renacentista alberga el Museo de Valladolid?','Palacio de Fabio Nelli',['Palacio de Pimentel','Palacio de Villena','Palacio Real'],'Arte',2,'El museo provincial ocupa este palacio del casco histórico.',1);
+Q('¿Qué antiguo monasterio acoge el Museo Patio Herreriano?','Monasterio de San Benito',['Monasterio de Prado','Colegio de San Gregorio','Palacio de Santa Cruz'],'Arte',2,'El museo de arte contemporáneo ocupa parte de su conjunto histórico.',1);
+Q('¿Qué iglesia vallisoletana es célebre por su torre románica?','Santa María la Antigua',['San Pablo','San Benito el Real','Las Angustias'],'Arte',1,'Su torre es uno de los perfiles más reconocibles del centro.',1);
+Q('¿En qué plaza está la iglesia de Santa María la Antigua?','Plaza de Portugalete',['Plaza de San Pablo','Plaza de Zorrilla','Plaza de la Rinconada'],'Lugares',2,'Está junto a la Catedral y muy cerca de la Universidad.',1);
+Q('¿Qué antigua plaza de toros conserva una planta octogonal?','Plaza del Viejo Coso',['Plaza Mayor','Plaza de Portugalete','Plaza de España'],'Lugares',3,'El antiguo coso taurino quedó convertido en una plaza singular.',1);
+Q('¿Cómo se llama la estación ferroviaria principal de Valladolid?','Valladolid-Campo Grande',['Valladolid-Delicias','Valladolid-Pisuerga','Valladolid-Zorrilla'],'Transporte',1,'Está junto al paseo del mismo nombre y al Campo Grande.',1);
+Q('¿Qué puente metálico de Valladolid cruza el río Pisuerga?','Puente Colgante',['Puente Mayor','Puente de Isabel la Católica','Puente de Poniente'],'Lugares',2,'Su nombre popular recuerda su estructura suspendida.',1);
+Q('¿Qué palacio fue residencia real cuando la Corte estuvo en Valladolid?','Palacio Real',['Palacio de Fabio Nelli','Palacio de Villena','Palacio de los Vivero'],'Historia',3,'La Corte de Felipe III residió en la ciudad entre 1601 y 1606.',1);
